@@ -1,0 +1,5 @@
+Generado por herramientas/procesar-imagenes.py: no editar a mano.
+panel.webp: 800x742 px · border-image-slice: 128 fill · border-image-repeat: round
+papel.webp: 1000x711 px · border-image-slice: 80 fill · border-image-repeat: stretch
+placa-cobre.webp: 640x356 px · border-image-slice: 80 fill · border-image-repeat: stretch
+placa-roja.webp: 640x355 px · border-image-slice: 80 fill · border-image-repeat: stretch

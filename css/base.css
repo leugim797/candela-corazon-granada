@@ -1,0 +1,68 @@
+/* Fuentes locales (OFL): nunca de internet */
+@font-face { font-family: Cinzel; src: url(../assets/fuentes/cinzel-decorative-700.ttf); font-weight: 700; }
+@font-face { font-family: Caveat; src: url(../assets/fuentes/caveat.ttf); font-weight: 400 700; }
+@font-face { font-family: 'Alegreya SC'; src: url(../assets/fuentes/alegreya-sc-500.ttf); font-weight: 500; }
+@font-face { font-family: 'Alegreya SC'; src: url(../assets/fuentes/alegreya-sc-700.ttf); font-weight: 700; }
+@font-face { font-family: Alegreya; src: url(../assets/fuentes/alegreya.ttf); font-weight: 400 900; }
+@font-face { font-family: Alegreya; src: url(../assets/fuentes/alegreya-cursiva.ttf); font-style: italic; font-weight: 400 900; }
+
+/* Variables de DESIGN.md */
+:root {
+  --madera-osc: #2A1708; --madera: #3A2614; --cuero: #5C3822;
+  --laton-sombra: #8A6A30; --laton: #CCAB64; --laton-luz: #E6CB86;
+  --papel-sombra: #D9C6A3; --papel: #ECDCC1; --papel-luz: #F6E3B0;
+  --cobre-sombra: #5F4233; --cobre: #794F37;
+  --rojo-osc: #833e2b; --rojo: #a1523c; --rojo-luz: #EF6D4D;
+  --acequia: #2F6F6A; --farol: #DAAA60; --farol-luz: #EFCF9C; --noche: #2E4766;
+  --grafito: #2E2822; --grafito-claro: #7D7266;
+  --lapiz: color-mix(in srgb, var(--grafito-claro) 70%, transparent);
+  --velo: rgba(10, 8, 20, .28); --velo-modal: rgba(10, 8, 20, .6);
+  --t-1: 14px; --t-2: 16px; --t-3: 20px; --t-4: 25px; --t-5: 31px; --t-6: 39px; --t-7: 61px;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --e-8: 64px;
+}
+
+/* Escalado: el lienzo entero crece o encoge, sin reflujo ni scroll (DESIGN.md, apartado 8) */
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { background: var(--madera-osc); font: var(--t-3)/1.45 Alegreya, serif; color: var(--papel-luz); }
+:root { --escala: min(tan(atan2(100vw, 1280px)), tan(atan2(100vh, 720px))); }
+.lienzo { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--escala)); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--farol-luz); outline-offset: 2px; }
+
+/* Placa: acción principal y botones de menú */
+.placa { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); height: 48px; padding: 0 var(--e-2);
+  border-style: solid; border-width: 14px 22px; border-image: url(../assets/puzles/p8-placa.webp) 140 160 fill / 14px 22px stretch;
+  background: none; font: 700 var(--t-3)/1 'Alegreya SC', serif; color: var(--madera-osc);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, .6); cursor: pointer; transition: filter .15s, transform .15s; }
+.placa.principal { height: 56px; font-size: var(--t-4); }
+
+/* Botón secundario (placa de cobre) y botón de peligro (placa roja) */
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); height: 48px; padding: 0 var(--e-3);
+  background: none; border: 16px solid transparent; border-image: url(../assets/interfaz/placa-cobre.webp) 80 fill / 16px stretch;
+  font: 700 var(--t-3)/1 'Alegreya SC', serif; color: var(--madera-osc); text-shadow: 0 1px 0 rgba(255, 225, 190, .45);
+  cursor: pointer; transition: filter .15s, transform .15s; }
+.boton.peligro { border-image-source: url(../assets/interfaz/placa-roja.webp); color: var(--papel-luz);
+  text-shadow: 0 1px 2px var(--madera-osc); }
+
+/* Botón de icono: zona de 48, imagen de 40, sin caja */
+.boton-icono { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; border: 0;
+  cursor: pointer; transition: filter .15s, transform .15s; }
+.boton-icono img { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+
+/* Estados comunes de los botones */
+.placa:hover:enabled, .boton:hover, .boton-icono:hover { filter: brightness(1.08); }
+.placa:active:enabled, .boton:active, .boton-icono:active { transform: translateY(1px); }
+.placa:disabled { filter: grayscale(.7) opacity(.55); cursor: not-allowed; }
+
+/* Panel: marco de imagen sin fill y la madera como fondo, para que no queden costuras */
+.panel { border: 32px solid transparent; border-image: url(../assets/interfaz/panel.webp) 128 / 32px round;
+  background: url(../assets/interfaz/panel.webp) center/130% 130% padding-box; padding: var(--e-4);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+
+/* Movimiento reducido: sin desplazamientos, solo fundidos cortos */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .modal { animation-name: fundido !important; }
+}

@@ -1,0 +1,278 @@
+/* Comunes: pantalla a sangre y títulos */
+.pantalla { position: absolute; inset: 0; background: var(--madera-osc) center/cover; }
+.titulo-panel { font: 700 var(--t-4)/1.15 'Alegreya SC', serif; }
+.titulo-pantalla { font: 700 var(--t-5)/1.15 'Alegreya SC', serif; }
+.ayuda { font-style: italic; font-size: var(--t-2); color: var(--laton-luz); text-align: center; }
+
+/* Menú: logo arriba y panel abajo a la derecha, para dejar ver la portada */
+#pantallaMenu { background-image: url(../assets/fondos/portada.webp); }
+.logo { position: absolute; top: var(--e-7); left: 0; right: 0; text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8), 0 0 2px var(--madera-osc); }
+.logo span { display: block; font: 700 var(--t-7)/1.15 Cinzel, serif; }
+.logo .logo-resto { font-size: var(--t-5); }
+.menu-botones { position: absolute; right: var(--e-7); bottom: var(--e-7); width: 336px; display: grid; gap: var(--e-3); }
+.resumen-partida { margin-top: calc(-1 * var(--e-2)); }
+
+/* Vídeos: a sangre, y son el botón de avanzar; el subtítulo no le quita el clic */
+.avanzar-intro { position: absolute; inset: 0; padding: 0; background: none; border: 0; cursor: pointer; }
+.avanzar-intro:focus-visible { outline-offset: calc(-1 * var(--e-1)); }
+.avanzar-intro video {display: block; width: 100%; height: 100%; object-fit: cover; }
+.subtitulo-intro { position: absolute; left: var(--e-7); right: var(--e-7); bottom: var(--e-5); padding: var(--e-3) var(--e-5);
+  background: var(--velo-modal); text-align: center; pointer-events: none; text-shadow: 0 1px 2px var(--madera-osc); }
+.saltar-intro { position: absolute; top: var(--e-5); right: var(--e-5); }
+
+/* Exploración: barra superior sin caja sobre el fondo del lugar */
+.barra { position: absolute; inset: 0 0 auto; height: 64px; padding: 0 var(--e-5); display: flex; align-items: center;
+  gap: var(--e-3); z-index: 2; background: linear-gradient(rgba(42, 23, 8, .85), rgba(42, 23, 8, 0)); }
+
+/* Zonas, figuras y gentío: botones sin caja colocados en px; la barra y las salidas van por encima */
+.zona, .figura, .gentio { position: absolute; z-index: 1; display: grid; place-items: center; padding: 0; background: none;
+  border: 0; cursor: pointer; }
+/* La zona se resalta con un brillo de farol, sin contorno que delate la caja */
+.zona { border-radius: 50%; transition: background-color .15s, box-shadow .15s; }
+.zona:hover, .zona:focus-visible { background-color: color-mix(in srgb, var(--farol) 18%, transparent);
+  box-shadow: 0 0 var(--e-5) var(--e-1) color-mix(in srgb, var(--farol-luz) 45%, transparent); }
+.zona img { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+/* Mosaico resuelto: se encaja en su sitio del muro, con resplandor, y se ilumina la inscripción de debajo */
+.zona[data-zona="mosaico"] img { position: absolute; left: 1.7px; top: .7px; width: 142.6px; height: 146px;
+  filter: drop-shadow(0 0 var(--e-2) var(--farol-luz)); }
+.zona[data-zona="mosaico"]:has(img)::after { content: ''; position: absolute; left: 1.7px; top: 148px; width: 142.6px;
+  height: 24px; background: var(--farol-luz); opacity: .35; mix-blend-mode: screen; pointer-events: none; }
+
+/* Objeto sin recoger: destello de 0,6 s cada 4 s sobre su propia silueta (un filtro no mueve, tapa ni roba clics).
+   Con movimiento reducido, un halo suave fijo */
+.zona.por-recoger img { animation: destello-objeto 4s ease-in-out infinite; }
+@keyframes destello-objeto {
+  0%, 85%, 100% { filter: brightness(1) drop-shadow(0 2px 3px rgba(0, 0, 0, .5)) drop-shadow(0 0 0 transparent); }
+  92% { filter: brightness(1.5) drop-shadow(0 0 var(--e-2) var(--farol-luz)) drop-shadow(0 0 var(--e-1) var(--farol-luz)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zona.por-recoger img { animation: none; filter: drop-shadow(0 0 var(--e-1) var(--farol-luz)); }
+}
+
+/* Figuras: crecen desde los pies y brillan en el contorno; filtro nocturno y sombra elíptica bajo los pies */
+.figura, .gentio { transform-origin: bottom; transition: transform .2s ease-out, opacity .5s; }
+/* Mientras se habla con alguien, su figura se desvanece: ya está su retrato */
+.figura.hablando { opacity: 0; }
+.figura img, .gentio img { position: absolute; bottom: 0; left: 50%; height: 100%; transform: translateX(-50%);
+  pointer-events: none; filter: url(#filtroNocturno); }
+/* La elipse va centrada en los pies, no en el borde: cada imagen deja un margen transparente debajo (--pies).
+   Sobresale por los lados para que los pies no la tapen sobre el suelo nocturno. */
+.figura::before, .gentio::before { content: ""; position: absolute; left: -12%; right: -12%; height: var(--sombra);
+  bottom: calc(var(--pies) - var(--sombra) / 2); border-radius: 50%;
+  background: radial-gradient(closest-side, #000, rgba(0, 0, 0, .9) 55%, rgba(0, 0, 0, .55) 78%, transparent); }
+.figura { --pies: 5%; --sombra: 13%; }
+.gentio { --pies: 2%; --sombra: 20%; }
+/* El grupo es ancho: con la sombra densa de una figura parecería una mancha */
+.gentio::before { background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, .3) 55%, transparent); }
+/* Matías deja menos margen bajo los pies y los abre más: con la medida común, las piernas tapan su sombra */
+.figura[data-figura="matias"] { --pies: 3%; }
+.figura[data-figura="matias"]::before { left: -20%; right: -20%; }
+.figura:hover, .figura:focus-visible, .gentio:hover, .gentio:focus-visible { transform: scale(1.045); }
+.figura:hover img, .figura:focus-visible img, .gentio:hover img, .gentio:focus-visible img {
+  filter: url(#filtroNocturno) drop-shadow(0 0 var(--e-1) var(--farol-luz)); }
+.filtros { position: absolute; }
+
+/* Salidas: placas a media altura; la del centro, abajo */
+.salida { position: absolute; top: 336px; z-index: 2; }
+.salida.izquierda { left: var(--e-5); }
+.salida.derecha { right: var(--e-5); }
+.salida.centro { top: auto; bottom: var(--e-7); left: 50%; translate: -50% 0; }
+/* Placas apartadas para no tapar nada: la de la Torre, pegada al borde izquierdo de la Puerta (el mosaico queda a la
+   derecha); la de la Puerta, en la Torre, baja por debajo del relieve; y la de la derecha de Plaza Nueva se sube */
+.salida[data-destino="torre-vela"] { left: var(--e-2); }
+.salida.derecha[data-destino="carrera-darro"] { top: 240px; right: calc(3 * var(--e-8) + var(--e-5)); }
+/* En la Carrera del Darro, la placa se aparta de la farola */
+.salida.derecha[data-destino="taller-aurelio"] { right: calc(3 * var(--e-8) + var(--e-5)); }
+#pantallaJuego:has([data-zona="campana"]) .salida[data-destino="puerta-justicia"] { top: calc(336px + 2 * var(--e-8) + var(--e-4)); }
+
+/* Diálogo: velo y caja de 184 fija (DESIGN.md, apartado 4) */
+.velo { position: absolute; inset: 0; z-index: 3; background: var(--velo); }
+.caja { position: absolute; left: var(--e-5); right: var(--e-5); bottom: var(--e-4); height: 184px; z-index: 4;
+  padding: 36px 304px var(--e-5) 56px; display: block; border: 0; background: none; isolation: isolate; cursor: pointer;
+  text-align: left; font: var(--t-3)/1.45 Alegreya, serif; color: var(--papel-luz); }
+.caja.pensamiento { font-style: italic; }
+.caja::before, .caja::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-style: solid; border-width: 18px 148px 18px 40px; }
+.caja::before { border-image: url(../assets/interfaz/cuadro-dialogo.webp) 88 710 88 190 fill / 18px 148px 18px 40px stretch; }
+.caja::after { border-image: url(../assets/interfaz/cuadro-dialogo.webp) 88 710 88 190 / 18px 148px 18px 40px round stretch; }
+.caja > span { display: block; }
+.resto { visibility: hidden; }
+.sigue { position: absolute; right: 304px; bottom: var(--e-5); width: 28px; height: 28px;
+  background: url(../assets/interfaz/icono-seguir.webp) center/contain; }
+/* El texto deja libre el lado del retrato que se ve */
+.caja.habla-candela { padding: 36px 96px var(--e-5) 304px; }
+.habla-candela .sigue { right: 120px; }
+/* Con el personaje, la columna se ajusta a su texto y acaba junto al retrato; el resto invisible reserva el ancho */
+.caja:not(.turno, .habla-candela) > span { width: fit-content; margin-left: auto; }
+
+/* Turno de Candela: tres filas de 48; a partir de la cuarta respuesta, segunda columna. Con cuatro justas,
+   dos y dos, para que ninguna quede sola */
+.caja.turno { padding: 20px 40px 20px 280px; cursor: default; }
+.lista-opciones { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, 48px);
+  grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e-2); align-content: center; height: 100%; }
+.lista-opciones:not(.paginada):has(> :nth-child(4):last-child) { grid-template-rows: repeat(2, 48px); }
+/* Con varias páginas, la salida no se mueve de sitio aunque la página venga corta: dos columnas iguales, porque
+   una columna a la medida de su texto cambiaría de ancho (y de sitio) en cada página */
+.lista-opciones.paginada { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lista-opciones.paginada .salida-turno { grid-area: 3 / 2; }
+.respuesta { display: flex; align-items: center; gap: var(--e-1); height: 48px; padding: 0 var(--e-1); background: none;
+  border: 0; border-radius: 4px; text-align: left; font: inherit; line-height: 1.1; color: inherit; cursor: pointer;
+  transition: background-color .15s, color .15s; }
+.respuesta img { width: 20px; height: 20px; flex: none; }
+.respuesta img.lupa { width: 24px; height: 24px; }
+.respuesta:hover, .respuesta:focus-visible { background: color-mix(in srgb, var(--laton) 18%, transparent); color: var(--laton-luz); }
+
+/* Retrato del que habla, apoyado en el reborde de la caja: sale por su lado mientras entra el otro.
+   Con movimiento reducido no hay transiciones (base.css) y el cambio es en seco. */
+.retrato { position: absolute; bottom: var(--e-6); width: 270px; height: 360px; object-fit: contain;
+  object-position: bottom; z-index: 4; pointer-events: none;
+  transition: transform .2s ease-out, opacity .2s, visibility .2s; }
+.retrato.izquierda { left: var(--e-7); --desde: -48px; }
+.retrato.derecha { right: var(--e-7); --desde: 48px; }
+.retrato.fuera { opacity: 0; visibility: hidden; transform: translateX(var(--desde)); }
+@starting-style { .retrato:not(.fuera) { opacity: 0; transform: translateX(var(--desde)); } }
+/* Placas sobre el borde superior: van después en el HTML, así que en la misma capa quedan encima */
+.nombre, .placa.mas { position: absolute; bottom: 184px; height: 44px; z-index: 4; }
+.nombre { cursor: default; }
+.nombre.izquierda { left: 336px; }
+.nombre.derecha, .placa.mas { right: 336px; }
+.placa.mas img { width: 24px; height: 24px; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nombre-acto { font-style: italic; color: var(--laton-luz); }
+.hueco { flex: 1; }
+.contador { display: inline-flex; align-items: center; gap: var(--e-2); padding: 0 var(--e-3); font-weight: 700;
+  font-variant-numeric: tabular-nums; }
+.engranaje { width: 28px; height: 28px; }
+
+/* Créditos: portada desenfocada y dos columnas (datos y sonidos) */
+#pantallaCreditos::before { content: ""; position: absolute; inset: -16px; z-index: -1;
+  background: url(../assets/fondos/portada.webp) center/cover; filter: blur(5px) brightness(.35); }
+#pantallaCreditos { isolation: isolate; background: none; }
+.titulo-creditos { position: absolute; left: 0; right: 0; top: var(--e-6); text-align: center; font: 700 var(--t-6)/1.15 Cinzel, serif; }
+.creditos-datos { position: absolute; left: 96px; top: 128px; width: 500px; }
+.creditos-datos dt { font: 700 var(--t-2)/1.2 'Alegreya SC', serif; color: var(--laton-luz); margin-top: var(--e-3); }
+.creditos-datos dd { font-size: var(--t-2); }
+.creditos-sonidos { position: absolute; left: 680px; top: 128px; width: 504px; }
+.creditos-sonidos h2 { font: 700 var(--t-2)/1.45 'Alegreya SC', serif; color: var(--laton-luz); margin: var(--e-3) 0 var(--e-2); }
+.creditos-sonidos ul { padding: 0; list-style: none; }
+.creditos-sonidos li { height: 28px; font-size: var(--t-2); border-bottom: 1px dashed var(--cobre-sombra); }
+.volver-menu { position: absolute; left: 520px; bottom: var(--e-6); width: 240px; }
+
+/* Finales: la sala bajo un velo cálido (bueno) o casi a oscuras (malo); medidas del mockup */
+#pantallaFinalBueno { background-image: linear-gradient(color-mix(in srgb, var(--madera-osc) 55%, transparent),
+  color-mix(in srgb, var(--madera-osc) 80%, transparent)), url(../assets/fondos/sala-corazon.webp); }
+#pantallaFinalMalo { background-image: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--madera-osc) 50%, black) 80%, transparent),
+  color-mix(in srgb, color-mix(in srgb, var(--madera-osc) 50%, black) 90%, transparent)),
+  url(../assets/fondos/sala-corazon.webp); }
+.momento-final { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 900px;
+  display: grid; justify-items: center; gap: var(--e-4); text-align: center; animation: aparece .4s ease-out both; }
+.rotulo-final { font: 700 var(--t-7)/1.15 Cinzel, serif; color: var(--farol-luz); text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+#pantallaFinalMalo .rotulo-final { color: var(--rojo-luz); }
+.titulo-final { font: 700 var(--t-5)/1.15 Cinzel, serif; }
+.botones-final { display: flex; gap: var(--e-4); margin-top: var(--e-5); }
+.botones-final .placa { width: 240px; }
+.botones-final .boton { height: 56px; }
+.caminos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-6); width: 100%; margin-top: var(--e-5); }
+.caminos .panel { display: grid; align-content: start; gap: var(--e-4); }
+.caminos p { font-size: var(--t-2); }
+@media (prefers-reduced-motion: reduce) {
+  .momento-final { animation: none; }
+}
+
+/* Modales: panel centrado sobre el velo */
+/* En la capa de los modales: así tapa también la caja de diálogo (capa 4) */
+.velo-modal { position: absolute; inset: 0; background: var(--velo-modal); z-index: 5; }
+.modal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+  animation: aparece .4s ease-out both; }
+/* Transición de acto: la puerta bajo un velo de noche; el botón ocupa todo para pasar con un clic */
+#pantallaActo { background-image: linear-gradient(color-mix(in srgb, var(--noche) 82%, transparent) 0 100%),
+  url(../assets/fondos/puerta-justicia.webp); }
+/* El Acto III empieza bajo tierra */
+#pantallaActo[data-acto="3"] { background-image: linear-gradient(color-mix(in srgb, var(--noche) 82%, transparent) 0 100%),
+  url(../assets/fondos/tuneles.webp); }
+.titulo-acto { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%;
+  display: grid; justify-items: center; gap: var(--e-4); animation: aparece .4s ease-out both; }
+.titulo-acto img { width: 72px; height: 72px; animation: gira 6s linear infinite; }
+.numero-acto { font: 700 var(--t-4)/1.15 'Alegreya SC', serif; color: var(--laton-luz); }
+.nombre-transicion { font: 700 var(--t-7)/1.15 Cinzel, serif; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.continuar-acto { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: var(--e-7); background: none; border: 0; cursor: pointer;
+  font: italic var(--t-2)/1.45 Alegreya, serif; color: var(--laton-luz); }
+.continuar-acto:focus-visible { outline-offset: calc(-1 * var(--e-2)); }
+@media (prefers-reduced-motion: reduce) {
+  .titulo-acto, .titulo-acto img { animation: none; }
+}
+@keyframes aparece { from { opacity: 0; transform: translate(-50%, -46%); } }
+@keyframes fundido { from { opacity: 0; } }
+
+/* Aviso al conseguir algo: hoja de una línea arriba, bajo los modales y sin robar clics. Los 3,4 s de la animación
+   son los mismos que espera js/interfaz/aviso-logro.js antes de retirarla */
+.aviso-logro { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); z-index: 4; height: 56px;
+  width: max-content; min-width: 400px; max-width: 640px; display: flex; align-items: center; justify-content: center;
+  gap: var(--e-2); padding: 0 var(--e-1); white-space: nowrap; pointer-events: none;
+  border: 14px solid transparent; border-image: url(../assets/interfaz/papel.webp) 80 fill / 14px stretch;
+  font: var(--t-3)/28px Alegreya, serif; color: var(--madera);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)) drop-shadow(0 8px 14px rgba(0, 0, 0, .45));
+  animation: logro-entra 200ms ease-out, logro-sale 200ms ease-in 3.2s forwards; }
+.aviso-logro b { font: 700 var(--t-3)/28px 'Alegreya SC', serif; color: var(--madera-osc); }
+.aviso-logro img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.aviso-logro .etiqueta { flex: none; }
+@keyframes logro-entra { from { opacity: 0; transform: translate(-50%, -8px); } }
+@keyframes logro-sale { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .aviso-logro { animation-name: fundido, logro-sale; }
+}
+.fila-botones { display: flex; justify-content: flex-end; gap: var(--e-4); }
+
+/* Brillo suave que señala el Cuaderno al empezar la partida; con movimiento reducido se queda fijo */
+#pantallaJuego #botonCuaderno.brilla { border-radius: var(--e-3);
+  box-shadow: 0 0 var(--e-5) var(--e-2) var(--farol-luz); animation: senala 1.2s ease-in-out infinite alternate; }
+@keyframes senala { from { box-shadow: 0 0 var(--e-2) 0 var(--farol-luz); } }
+@media (prefers-reduced-motion: reduce) {
+  #pantallaJuego #botonCuaderno.brilla { animation: none; }
+}
+.modal-confirmar { width: 560px; }
+.texto-confirmar { margin: var(--e-4) 0 var(--e-6); }
+.modal-pausa { width: 360px; display: grid; gap: var(--e-4); text-align: center; }
+.modal-pausa .titulo-pantalla { margin-bottom: var(--e-2); }
+/* Aviso: el texto y, a su lado, el botón de cerrar */
+.modal-aviso { width: 560px; display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); }
+
+/* Opciones: filas de 56 con rótulo de 260 y su control */
+.modal-opciones { width: 760px; }
+.modal-opciones .titulo-pantalla { margin-bottom: var(--e-3); }
+.opcion { display: grid; grid-template-columns: 260px 1fr; align-items: center; min-height: 56px;
+  border-bottom: 1px solid var(--cobre-sombra); }
+.opcion:last-of-type { border-bottom: 0; }
+.opcion > label:first-child, .rotulo-opcion { font: 700 var(--t-3)/1.2 'Alegreya SC', serif; }
+.opcion > label img { width: 24px; height: 24px; vertical-align: -4px; margin-right: var(--e-2); }
+.modal-opciones .fila-botones { margin-top: var(--e-5); }
+.boton-volver { width: 200px; }
+
+/* Deslizador: riel en CSS y pomo de imagen como mando */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--madera-osc);
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 var(--laton-sombra); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--madera-osc);
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 var(--laton-sombra); }
+input[type="range"]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--laton-sombra); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -16px; border: 0;
+  background: url(../assets/interfaz/mando-pomo.webp) center/contain; }
+input[type="range"]::-moz-range-thumb { width: 40px; height: 40px; border: 0;
+  background: url(../assets/interfaz/mando-pomo.webp) center/contain; }
+
+/* Segmentos y palanca: radios y casillas nativos, ocultos pero enfocables */
+.segmentos { display: flex; gap: var(--e-2); }
+/* Sin pointer-events, los radios invisibles se amontonarían sobre "Lenta" y robarían sus clics */
+.segmentos input, .interruptor input { position: absolute; opacity: 0; pointer-events: none; }
+.segmentos label { flex: 1; height: 44px; display: grid; place-items: center; border: 2px solid var(--laton); border-radius: 4px;
+  font: 500 var(--t-2)/1 'Alegreya SC', serif; cursor: pointer; }
+.segmentos input:checked + label { background: var(--laton); color: var(--madera-osc); border-color: var(--laton-luz); font-weight: 700; }
+.segmentos input:focus-visible + label, .interruptor input:focus-visible + i { outline: 2px solid var(--farol-luz); outline-offset: 2px; }
+.interruptor { display: flex; align-items: center; gap: var(--e-3); height: 44px; justify-self: start; cursor: pointer;
+  font: 700 var(--t-3)/1.2 'Alegreya SC', serif; }
+.interruptor i { width: 48px; height: 48px; background: url(../assets/interfaz/palanca-desactivada.webp) center/contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.interruptor input:checked + i { background-image: url(../assets/interfaz/palanca-activada.webp); }
+.interruptor input:checked ~ .estado-no, .interruptor input:not(:checked) ~ .estado-si { display: none; }

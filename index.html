@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Candela y el Corazón de Granada</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pantallas.css">
+  <link rel="stylesheet" href="css/libro-mapa.css">
+  <link rel="stylesheet" href="css/puzle.css">
+  <link rel="stylesheet" href="css/acusacion.css">
+</head>
+<body>
+<!-- Lienzo fijo de 1280×720 que se escala entero a la ventana -->
+<main class="lienzo">
+
+  <!-- Menú principal -->
+  <section class="pantalla" id="pantallaMenu" aria-labelledby="tituloJuego">
+    <h1 class="logo" id="tituloJuego"><span class="logo-nombre">Candela</span> <span class="logo-resto">y el Corazón de Granada</span></h1>
+    <nav class="panel menu-botones" aria-label="Menú principal">
+      <button type="button" class="placa principal" id="botonContinuar" disabled>Continuar</button>
+      <p class="ayuda resumen-partida" id="resumenPartida" hidden></p>
+      <button type="button" class="placa" id="botonNueva">Nueva partida</button>
+      <button type="button" class="placa" id="botonOpcionesMenu">Opciones</button>
+      <button type="button" class="placa" id="botonCreditos">Créditos</button>
+    </nav>
+  </section>
+
+  <!-- Vídeos (introducción, leones y finales): clic salta al plano siguiente; el subtítulo va encima y no roba el clic -->
+  <section class="pantalla" id="pantallaIntro" hidden>
+    <button type="button" class="avanzar-intro" id="botonAvanzarIntro" aria-label="Seguir">
+      <video id="videoIntro" playsinline></video>
+    </button>
+    <p class="subtitulo-intro" id="subtituloIntro" aria-live="polite"></p>
+    <button type="button" class="placa saltar-intro" id="botonSaltarIntro">Saltar</button>
+  </section>
+
+  <!-- Transición de acto: se pasa con un clic en cualquier sitio -->
+  <section class="pantalla" id="pantallaActo" aria-labelledby="tituloActo" hidden>
+    <h1 class="titulo-acto" id="tituloActo">
+      <img src="assets/objetos/engranaje.webp" alt="">
+      <span class="numero-acto" id="numeroActo">Acto II</span> <span class="nombre-transicion" id="nombreTransicion">La Alhambra</span>
+    </h1>
+    <button type="button" class="continuar-acto" id="botonContinuarActo">Haz clic para continuar</button>
+  </section>
+
+  <!-- Exploración: barra, escena (se pinta desde los datos) y comentario de Candela -->
+  <section class="pantalla" id="pantallaJuego" aria-labelledby="nombreLugar" hidden>
+    <div id="exploracion">
+      <header class="barra">
+        <h1 class="titulo-panel" id="nombreLugar"></h1>
+        <p class="nombre-acto" id="nombreActo"></p>
+        <span class="hueco"></span>
+        <button type="button" class="placa" id="botonCuaderno">Cuaderno</button>
+        <button type="button" class="placa" id="botonMapa">Mapa</button>
+        <p class="contador">
+          <img class="engranaje" src="assets/objetos/engranaje.webp" alt="Engranajes de ayuda:">
+          <span id="contadorEngranajes">0</span>
+        </p>
+        <button type="button" class="boton-icono" id="botonPausa" aria-label="Pausa">
+          <img src="assets/interfaz/icono-pausa.webp" alt="">
+        </button>
+      </header>
+      <div id="escena"></div>
+      <nav id="salidas" aria-label="Salidas"></nav>
+    </div>
+    <!-- Diálogo: retratos, nombre y "Más" van después de la caja para quedar encima de ella -->
+    <div class="velo" id="veloDialogo" hidden></div>
+    <button type="button" class="caja" id="cajaDialogo" aria-label="Seguir" hidden>
+      <span aria-hidden="true"><span id="textoDialogo"></span><span class="resto" id="restoDialogo"></span></span>
+      <i class="sigue" aria-hidden="true"></i>
+    </button>
+    <div class="caja turno" id="cajaOpciones" role="group" aria-label="Respuestas de Candela" hidden>
+      <div class="lista-opciones" id="listaOpciones"></div>
+    </div>
+    <img class="retrato izquierda" id="retratoCandela" alt="" hidden>
+    <img class="retrato derecha" id="retratoOtro" alt="" hidden>
+    <p class="placa nombre" id="nombreHablante" hidden></p>
+    <button type="button" class="placa mas" id="botonMasOpciones" aria-label="Más respuestas" hidden>
+      Más<img src="assets/interfaz/icono-seguir.webp" alt="">
+    </button>
+    <p class="solo-lectores" id="lecturaDialogo" aria-live="polite"></p>
+    <!-- Filtro nocturno de las figuras: menos rojo y verde que azul, más oscuras y frías -->
+    <svg class="filtros" width="0" height="0" aria-hidden="true">
+      <filter id="filtroNocturno" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".76 0 0 0 0  0 .80 0 0 0  0 0 .92 0 0  0 0 0 1 0"/>
+      </filter>
+    </svg>
+  </section>
+
+  <!-- Cuaderno: libro abierto; cada pestaña enseña su par de páginas -->
+  <section class="pantalla" id="pantallaCuaderno" aria-label="Cuaderno" hidden
+    style="background-image: url(assets/interfaz/cuaderno.webp)">
+    <div id="paginas-pistas">
+      <div class="pagina izquierda">
+        <div class="cabecera-pagina"><h2>Pistas</h2><p class="cuenta" id="cuentaPistas"></p></div>
+        <div id="listaPistas"></div>
+      </div>
+      <div class="pagina derecha">
+        <div id="detallePista" aria-live="polite"></div>
+        <h2 class="subtitulo">Inventario</h2>
+        <div class="casillas" id="casillas"></div>
+        <p class="texto-objeto" id="textoObjeto" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="paginas-personajes" hidden>
+      <div class="pagina izquierda con-pie">
+        <div class="cabecera-pagina"><h2>Personajes</h2><p class="cuenta" id="numeroFicha"></p></div>
+        <img class="boceto" id="boceto" alt="">
+        <p class="pie-ficha">
+          <button type="button" class="hojear" id="botonFichaAnterior">‹ Anterior</button>
+          <button type="button" class="hojear" id="botonFichaSiguiente">Siguiente ›</button>
+        </p>
+      </div>
+      <div class="pagina derecha" id="detalleFicha" aria-live="polite"></div>
+    </div>
+    <div id="paginas-codigo" hidden>
+      <div class="pagina izquierda">
+        <h2>Código</h2>
+        <ul class="filas" id="listaCodigo"></ul>
+      </div>
+    </div>
+    <div id="paginas-notas" hidden>
+      <div class="pagina izquierda">
+        <h2><label for="campoNotas">Mis notas</label></h2>
+        <textarea class="campo-notas" id="campoNotas" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <nav aria-label="Pestañas del cuaderno">
+      <button type="button" class="pestana" id="pestana-pistas" style="top: 133px"><span>Pistas</span></button>
+      <button type="button" class="pestana" id="pestana-personajes" style="top: 227px"><span>Personajes</span></button>
+      <button type="button" class="pestana" id="pestana-codigo" style="top: 320px"><span>Código</span></button>
+      <button type="button" class="pestana" id="pestana-mapa" style="top: 413px"><span>Mapa</span></button>
+      <button type="button" class="pestana" id="pestana-notas" style="top: 507px"><span>Mis notas</span></button>
+    </nav>
+    <button type="button" class="boton-icono boton-cerrar" id="botonCerrarCuaderno" aria-label="Cerrar">
+      <img src="assets/interfaz/icono-cerrar.webp" alt="">
+    </button>
+  </section>
+
+  <!-- Mapa: ficha del lugar elegido y chinchetas -->
+  <section class="pantalla" id="pantallaMapa" aria-label="Mapa de Granada" hidden>
+    <aside class="panel ficha-lugar">
+      <h2 class="titulo-panel" id="nombreSitio"></h2>
+      <p class="estado-sitio" id="estadoSitio"></p>
+      <p class="novedad-sitio" id="novedadSitio"></p>
+      <button type="button" class="placa principal" id="botonViajar">Viajar aquí</button>
+      <ul class="leyenda">
+        <li><span class="chincheta aqui" aria-hidden="true"><i></i></span>Estás aquí</li>
+        <li><span class="chincheta" aria-hidden="true"><i></i></span>Visitado</li>
+        <li><span class="chincheta cerrado" aria-hidden="true"><i></i></span>Cerrado por ahora</li>
+        <li id="leyendaNuevo"><span class="chincheta" aria-hidden="true"><i></i><b></b></span>Algo nuevo</li>
+        <li><span class="cartela elegida" aria-hidden="true">Nombre</span>Elegido</li>
+      </ul>
+    </aside>
+    <!-- La X va antes que las chinchetas: al abrir tiene el foco y el tabulador sigue por ellas -->
+    <button type="button" class="boton-icono boton-cerrar" id="botonCerrarMapa" aria-label="Cerrar">
+      <img src="assets/interfaz/icono-cerrar.webp" alt="">
+    </button>
+    <div id="chinchetas"></div>
+  </section>
+
+  <!-- Créditos -->
+  <section class="pantalla" id="pantallaCreditos" aria-labelledby="tituloCreditos" hidden>
+    <h1 class="titulo-creditos" id="tituloCreditos">Candela y el Corazón de Granada</h1>
+    <dl class="creditos-datos">
+      <dt>Autor</dt><dd>Miguel Ángel Herrera Serrano</dd>
+      <dt>Código</dt><dd>Claude Code (equipo de agentes del Panteón)</dd>
+      <dt>Imágenes, vídeos y música</dt><dd>Gemini</dd>
+      <dt>Narrador</dt><dd>ElevenLabs</dd>
+      <dt>Fuentes (licencia OFL)</dt><dd>Cinzel Decorative, Alegreya, Alegreya SC y Caveat</dd>
+    </dl>
+    <div class="creditos-sonidos">
+      <h2>Sonidos</h2>
+      <ul id="listaSonidos"></ul>
+    </div>
+    <button type="button" class="placa principal volver-menu" id="botonVolverMenu">Volver al menú</button>
+  </section>
+
+  <!-- Puzle: plantilla común; el área de juego la pinta cada puzle -->
+  <section class="pantalla" id="pantallaPuzle" aria-labelledby="tituloPuzle" hidden>
+    <header class="barra-puzle">
+      <p id="numeroPuzle"></p>
+      <h1 id="tituloPuzle"></h1>
+      <p class="contador">
+        <img src="assets/objetos/engranaje.webp" alt="Engranajes de ayuda:">
+        <span id="contadorPuzle">0</span>
+      </p>
+    </header>
+    <div class="hoja-puzle">
+      <p id="enunciadoPuzle"></p>
+      <h2>Pistas</h2>
+      <ul id="listaPistasPuzle" aria-live="polite"></ul>
+      <p class="aviso-pistas" id="avisoPistas" hidden>No te quedan engranajes. Busca más por la ciudad.</p>
+      <button type="button" class="boton" id="botonDibujo" hidden>Ver el dibujo</button>
+      <button type="button" class="boton" id="botonBloc" aria-expanded="false">
+        <img src="assets/interfaz/icono-lapiz.webp" alt="">Bloc de notas
+      </button>
+    </div>
+    <div class="panel area-puzle">
+      <div id="areaPuzle"></div>
+      <div class="bloc" id="bloc" hidden>
+        <canvas id="lienzoBloc" width="864" height="464" aria-label="Bloc de notas para rayar"></canvas>
+        <p class="herramientas-bloc">
+          <button type="button" class="boton" id="botonLapiz" aria-pressed="true">Lápiz</button>
+          <button type="button" class="boton" id="botonBorrarBloc">Borrar todo</button>
+          <button type="button" class="boton" id="botonCerrarBloc">Cerrar</button>
+        </p>
+      </div>
+    </div>
+    <!-- Comentario con retrato: la región queda siempre para que se anuncie; sin texto no se ve nada -->
+    <div class="comentario" id="comentarioPuzle" role="status">
+      <figure id="marcoComentario" hidden><img id="retratoComentario" alt="Candela"></figure>
+      <p id="textoComentario" hidden></p>
+    </div>
+    <footer class="pie-puzle">
+      <button type="button" class="boton" id="botonSalirPuzle">Salir</button>
+      <button type="button" class="boton" id="botonReiniciar">Reiniciar</button>
+      <button type="button" class="placa principal" id="botonComprobar">Comprobar</button>
+    </footer>
+  </section>
+
+  <!-- La acusación: el retrato y la lista de pruebas se pintan en cada momento -->
+  <section class="pantalla" id="pantallaAcusacion" aria-labelledby="tituloAcusacion" hidden>
+    <header class="barra-acusacion">
+      <h1 id="tituloAcusacion">La acusación</h1>
+      <p id="momentoAcusacion"></p>
+      <span class="rotulo">Credibilidad</span>
+      <p id="engranajesCredibilidad"></p>
+      <button type="button" class="boton-icono" id="botonPausaAcusacion" aria-label="Pausa">
+        <img src="assets/interfaz/icono-pausa.webp" alt="">
+      </button>
+    </header>
+    <div class="marco-acusado"><img id="retratoAcusado" alt="Don Leandro"></div>
+    <p class="placa acusado">Don Leandro, alcalde</p>
+    <p class="hoja-acusacion" id="afirmacion" aria-live="polite"></p>
+    <p class="instruccion">Elige la prueba que demuestra que el alcalde miente.</p>
+    <div class="hoja-acusacion panel-pruebas">
+      <h2>Presenta una prueba</h2>
+      <div id="listaPruebas"></div>
+      <p id="detallePrueba" aria-live="polite" hidden></p>
+      <p class="pie-pruebas">
+        <span>Una prueba equivocada cuesta un engranaje.</span>
+        <button type="button" class="placa principal" id="botonPresentar" disabled>¡Presentar!</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- Final bueno, tras su narración -->
+  <section class="pantalla" id="pantallaFinalBueno" aria-labelledby="tituloFin" hidden>
+    <div class="momento-final">
+      <h1 class="rotulo-final" id="tituloFin">Fin</h1>
+      <p class="titulo-final">Candela y el Corazón de Granada</p>
+      <p class="botones-final">
+        <button type="button" class="placa principal" id="botonVerCreditos">Ver créditos</button>
+        <button type="button" class="boton" id="botonFinMenu">Volver al menú</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- Final malo, tras su narración: se elige cómo seguir -->
+  <section class="pantalla" id="pantallaFinalMalo" aria-labelledby="tituloOscuras" hidden>
+    <div class="momento-final">
+      <h1 class="rotulo-final" id="tituloOscuras">Granada a oscuras</h1>
+      <div class="caminos">
+        <div class="panel">
+          <button type="button" class="placa principal" id="botonIntentar" aria-describedby="ayudaIntentar">Volver a intentarlo</button>
+          <p id="ayudaIntentar">Empiezas otra vez la acusación, con los tres engranajes de credibilidad.</p>
+        </div>
+        <div class="panel">
+          <button type="button" class="placa principal" id="botonInvestigar" aria-describedby="ayudaInvestigar">Volver a investigar</button>
+          <p id="ayudaInvestigar">Vuelves a la Sala del Corazón antes de que llegue Leandro, con el mapa para buscar las pruebas que falten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modales: van sobre la pantalla actual, que queda inerte -->
+  <!-- Aviso al conseguir algo: la región está siempre en la página para que los lectores de pantalla la anuncien -->
+  <div id="avisoLogro" role="status"></div>
+
+  <div class="velo-modal" id="veloModal" hidden></div>
+
+  <div class="panel modal modal-resuelto" id="modalResuelto" role="dialog" aria-modal="true" aria-labelledby="tituloResuelto" hidden>
+    <img src="assets/objetos/engranaje.webp" alt="">
+    <h2 id="tituloResuelto">¡Resuelto!</h2>
+    <p id="nombreResuelto"></p>
+    <button type="button" class="placa principal" id="botonSeguirResuelto">Continuar</button>
+  </div>
+
+  <div class="panel modal modal-confirmar" id="modalConfirmar" role="alertdialog" aria-modal="true" aria-labelledby="tituloConfirmar" aria-describedby="textoConfirmar" hidden>
+    <h2 class="titulo-pantalla" id="tituloConfirmar">¿Empezar una partida nueva?</h2>
+    <p class="texto-confirmar" id="textoConfirmar"></p>
+    <p class="fila-botones">
+      <button type="button" class="boton" id="botonCancelar">Cancelar</button>
+      <button type="button" class="boton peligro" id="botonBorrar">Borrar y empezar</button>
+    </p>
+  </div>
+
+  <div class="panel modal modal-pausa" id="modalPausa" role="dialog" aria-modal="true" aria-labelledby="tituloPausa" hidden>
+    <h2 class="titulo-pantalla" id="tituloPausa">Pausa</h2>
+    <button type="button" class="placa principal" id="botonSeguir">Seguir</button>
+    <button type="button" class="placa" id="botonOpcionesPausa">Opciones</button>
+    <button type="button" class="placa" id="botonSalir">Salir al menú</button>
+    <p class="ayuda" id="ayudaPausa">La partida se guarda sola.</p>
+  </div>
+
+  <!-- Aviso de que no se puede guardar: una vez por sesión -->
+  <div class="panel modal modal-aviso" id="modalAviso" role="alertdialog" aria-modal="true" aria-labelledby="textoAviso" hidden>
+    <p id="textoAviso">No se puede guardar: la partida se perderá al cerrar.</p>
+    <button type="button" class="boton-icono" id="botonCerrarAviso" aria-label="Cerrar">
+      <img src="assets/interfaz/icono-cerrar.webp" alt="">
+    </button>
+  </div>
+
+  <!-- Opciones: se guardan aparte de la partida y el volumen se aplica al momento -->
+  <div class="panel modal modal-opciones" id="modalOpciones" role="dialog" aria-modal="true" aria-labelledby="tituloOpciones" hidden>
+    <form id="formularioOpciones">
+      <h2 class="titulo-pantalla" id="tituloOpciones">Opciones</h2>
+      <div class="opcion">
+        <label for="volumenMusica"><img src="assets/interfaz/icono-altavoz.webp" alt="">Volumen de música</label>
+        <input id="volumenMusica" name="volumenMusica" type="range" min="0" max="100">
+      </div>
+      <div class="opcion">
+        <label for="volumenEfectos"><img src="assets/interfaz/icono-altavoz.webp" alt="">Volumen de efectos</label>
+        <input id="volumenEfectos" name="volumenEfectos" type="range" min="0" max="100">
+      </div>
+      <div class="opcion">
+        <span class="rotulo-opcion" id="rotuloVelocidad">Velocidad del texto</span>
+        <div class="segmentos" role="radiogroup" aria-labelledby="rotuloVelocidad">
+          <input type="radio" name="velocidadTexto" id="velocidadLenta" value="lenta"><label for="velocidadLenta">Lenta</label>
+          <input type="radio" name="velocidadTexto" id="velocidadNormal" value="normal"><label for="velocidadNormal">Normal</label>
+          <input type="radio" name="velocidadTexto" id="velocidadRapida" value="rapida"><label for="velocidadRapida">Rápida</label>
+        </div>
+      </div>
+      <div class="opcion">
+        <span class="rotulo-opcion" id="rotuloMarcas">Marcas de algo nuevo en el mapa</span>
+        <label class="interruptor">
+          <input type="checkbox" name="marcasNuevas" id="marcasNuevas" aria-labelledby="rotuloMarcas"><i></i>
+          <span class="estado-si">Activadas</span><span class="estado-no">Desactivadas</span>
+        </label>
+      </div>
+      <div class="opcion">
+        <span class="rotulo-opcion" id="rotuloSubtitulos">Subtítulos del narrador</span>
+        <label class="interruptor">
+          <input type="checkbox" name="subtitulos" id="subtitulos" aria-labelledby="rotuloSubtitulos"><i></i>
+          <span class="estado-si">Activados</span><span class="estado-no">Desactivados</span>
+        </label>
+      </div>
+      <p class="fila-botones">
+        <button type="button" class="placa principal boton-volver" id="botonVolverOpciones">Volver</button>
+      </p>
+    </form>
+  </div>
+</main>
+
+<!-- Scripts clásicos (sin módulos, para file://): datos, lógica, estados de ejemplo e interfaz -->
+<script src="js/datos/lugares.js"></script>
+<script src="js/datos/sonidos.js"></script>
+<script src="js/datos/escenas.js"></script>
+<script src="js/datos/dialogos.js"></script>
+<script src="js/datos/cuaderno.js"></script>
+<script src="js/datos/intro.js"></script>
+<script src="js/datos/acusacion.js"></script>
+<script src="js/logica/estado.js"></script>
+<script src="js/logica/guardado.js"></script>
+<script src="js/logica/escena.js"></script>
+<script src="js/logica/dialogo.js"></script>
+<script src="js/logica/cuaderno.js"></script>
+<script src="js/datos/puzles.js"></script>
+<script src="js/logica/puzles.js"></script>
+<script src="js/logica/acusacion.js"></script>
+<script src="js/logica/musica.js"></script>
+<script src="js/interfaz/sonido.js"></script>
+<script src="js/interfaz/puzle.js"></script>
+<script src="js/interfaz/puzle-farola.js"></script>
+<script src="js/interfaz/puzle-mapa.js"></script>
+<script src="js/interfaz/puzle-reloj.js"></script>
+<script src="js/interfaz/puzle-telescopio.js"></script>
+<script src="js/interfaz/puzle-mosaico.js"></script>
+<script src="js/interfaz/puzle-leones.js"></script>
+<script src="js/interfaz/puzle-valvulas.js"></script>
+<script src="js/interfaz/puzle-corazon.js"></script>
+<script src="js/interfaz/acusacion.js"></script>
+<script src="pruebas/estados/puzle1.js"></script>
+<script src="pruebas/estados/puzle2.js"></script>
+<script src="pruebas/estados/puzle3.js"></script>
+<script src="pruebas/estados/puzle4.js"></script>
+<script src="pruebas/estados/puzle5.js"></script>
+<script src="pruebas/estados/nueva.js"></script>
+<script src="pruebas/estados/acto1.js"></script>
+<script src="pruebas/estados/acto2.js"></script>
+<script src="pruebas/estados/puzle6.js"></script>
+<script src="pruebas/estados/puzle7.js"></script>
+<script src="pruebas/estados/puzle8.js"></script>
+<script src="pruebas/estados/deduccion-sin-pruebas.js"></script>
+<script src="pruebas/estados/deduccion-con-pruebas.js"></script>
+<script src="js/interfaz/tecleo.js"></script>
+<script src="js/interfaz/caja-dialogo.js"></script>
+<script src="js/interfaz/libro-mapa.js"></script>
+<script src="js/interfaz/intro.js"></script>
+<script src="js/interfaz/aviso-logro.js"></script>
+<script src="js/interfaz/app.js"></script>
+</body>
+</html>

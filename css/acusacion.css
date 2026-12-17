@@ -1,0 +1,49 @@
+/* La acusación (DESIGN.md, apartado 5 y mockup): sala oscurecida, Leandro a la izquierda y pruebas a la derecha */
+#pantallaAcusacion { background: linear-gradient(color-mix(in srgb, var(--madera-osc) 82%, transparent),
+  color-mix(in srgb, var(--madera-osc) 82%, transparent)), url(../assets/fondos/sala-corazon.webp) center / cover; }
+.barra-acusacion { position: absolute; left: var(--e-5); right: var(--e-5); top: var(--e-4); height: 56px; display: flex;
+  align-items: center; gap: var(--e-4); }
+.barra-acusacion h1 { font: 700 var(--t-5)/1.15 'Alegreya SC', serif; }
+.barra-acusacion #momentoAcusacion { flex: 1; color: var(--laton-luz); }
+.barra-acusacion .rotulo { font: 700 var(--t-2) 'Alegreya SC', serif; color: var(--papel-luz); }
+.barra-acusacion img { width: 36px; height: 36px; vertical-align: middle; }
+.barra-acusacion img.perdido { filter: grayscale(1) opacity(.35); }
+/* El icono de pausa mide como el de la escena, no como los engranajes */
+.barra-acusacion .boton-icono img { width: 40px; height: 40px; }
+
+/* Marco del retrato: detrás de Leandro, un recorte desenfocado de la sala */
+.marco-acusado { position: absolute; left: var(--e-5); top: 88px; width: 296px; height: 392px; overflow: hidden;
+  isolation: isolate; border: 40px solid transparent;
+  border-image: url(../assets/interfaz/marco-retrato.webp) 72 / 40px stretch; }
+.marco-acusado::before { content: ''; position: absolute; inset: -8px; z-index: -1;
+  background: url(../assets/fondos/sala-corazon.webp) 55% 45% / auto 170%; filter: blur(3px) brightness(.5); }
+.marco-acusado img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+#pantallaAcusacion .placa.acusado { position: absolute; left: 336px; top: 432px; cursor: default; }
+
+/* Hojas de papel: la cita y el panel de pruebas */
+.hoja-acusacion { position: absolute; border: 20px solid transparent;
+  border-image: url(../assets/interfaz/papel.webp) 80 fill / 20px stretch; color: var(--madera-osc); }
+/* Sobre papel claro el foco dorado casi no se ve */
+.hoja-acusacion :focus-visible { outline-color: var(--cuero); }
+#afirmacion { left: var(--e-5); top: 496px; width: 536px; padding: var(--e-2) var(--e-3); }
+#pantallaAcusacion .instruccion { position: absolute; left: var(--e-5); top: 632px; color: var(--laton-luz); font-style: italic;
+  font-size: var(--t-2); }
+.panel-pruebas { left: 600px; top: 96px; width: 656px; height: 608px; padding: var(--e-3); display: flex;
+  flex-direction: column; }
+.panel-pruebas h2 { font: 700 var(--t-4)/1.2 'Alegreya SC', serif; margin-bottom: var(--e-2); }
+
+/* Renglones como en el cuaderno; el hueco de la prueba que falta, discontinuo */
+#listaPruebas { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 48px; column-gap: var(--e-2); }
+/* Acotado a la lista: el sello "Prueba" del cuaderno y del aviso usa la misma clase */
+#listaPruebas .prueba { padding: 0 var(--e-1); text-align: left; font: var(--t-2)/1.2 Alegreya, serif; color: inherit;
+  border: 0; background: linear-gradient(var(--lapiz), var(--lapiz)) left bottom / 100% 1px no-repeat; cursor: pointer; }
+#listaPruebas .prueba:hover:enabled { color: var(--cuero); }
+#listaPruebas .prueba[aria-pressed="true"] { font-weight: 700; text-decoration: underline 2.5px var(--grafito);
+  text-underline-offset: 6px; }
+#listaPruebas .prueba:disabled { color: var(--cuero); font-style: italic; cursor: default;
+  background: repeating-linear-gradient(90deg, var(--lapiz) 0 6px, transparent 6px 12px) left bottom / 100% 1px no-repeat; }
+#detallePrueba { border-left: 3px solid var(--cuero); padding: var(--e-1) var(--e-4); margin-top: var(--e-2);
+  font-size: var(--t-2); line-height: 1.3; }
+.pie-pruebas { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+.pie-pruebas span { color: var(--cuero); font-style: italic; font-size: var(--t-2); }
+.pie-pruebas .placa { width: 220px; }

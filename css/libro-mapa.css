@@ -1,0 +1,141 @@
+/* Cuaderno y mapa (DESIGN.md, apartados 4 y 5): zonas en px sobre la imagen 1920×1080 a sangre */
+.boton-cerrar { position: absolute; top: var(--e-7); right: var(--e-7); }
+/* En el cuaderno va junto al libro, no en la esquina de la mesa */
+#botonCerrarCuaderno { top: 72px; right: auto; left: 1100px; }
+
+/* Páginas del libro: todo se escribe en la página, sin tarjetas */
+.pagina { position: absolute; top: 83px; width: 350px; height: 544px; padding: var(--e-5); color: var(--madera-osc); }
+.pagina.izquierda { left: 287px; }
+.pagina.derecha { left: 643px; }
+.pagina h2, .pagina h3 { font: 700 var(--t-4)/1.15 'Alegreya SC', serif; margin-bottom: var(--e-2); }
+.pagina h2.subtitulo { font-size: var(--t-3); margin-top: var(--e-4); }
+.pagina :focus-visible { outline-color: var(--cuero); }
+.cabecera-pagina { display: flex; align-items: baseline; justify-content: space-between; }
+.cuenta, .procedencia, .texto-objeto, .rotulo { font-size: var(--t-2); color: var(--cuero); }
+.cuenta, .procedencia, .rotulo { font-style: italic; }
+/* Las horas y su procedencia van compactas y seguidas: con los ocho lugares y el inventario debe caber la página */
+.pagina .procedencia { font-size: var(--t-1); line-height: 1.2; margin-top: var(--e-1); }
+.pagina .procedencia + .procedencia { margin-top: 0; }
+.texto-objeto { margin-top: var(--e-2); }
+.horas { display: flex; flex-wrap: wrap; column-gap: var(--e-3); padding: 0; list-style: none; font-size: var(--t-1);
+  line-height: 1.2; }
+
+/* Renglón a lápiz; la pista elegida, en negrita y subrayada a mano */
+.fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); width: 100%; height: 44px;
+  padding: 0 var(--e-1); border: 0; font: var(--t-2)/1.15 Alegreya, serif; color: inherit; text-align: left;
+  background: linear-gradient(var(--lapiz), var(--lapiz)) left bottom / 100% 1px no-repeat; }
+button.fila { cursor: pointer; }
+button.fila:hover { color: var(--cuero); }
+.fila[aria-pressed="true"] { font-weight: 700;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M3 5Q80 2 150 4.5T297 3.5' fill='none' stroke='%232E2822' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 8px no-repeat; }
+.fila.falta { font-style: italic; color: var(--cuero);
+  background: repeating-linear-gradient(90deg, var(--lapiz) 0 6px, transparent 6px 12px) left bottom / 100% 1px no-repeat; }
+.filas { padding: 0; list-style: none; }
+
+/* Etiquetas: sello de tinta sin relleno, siempre con texto */
+.etiquetas { display: flex; gap: var(--e-1); }
+.etiqueta { height: 22px; padding: 0 var(--e-1); border: 2px solid currentColor; border-radius: 4px; transform: rotate(-2deg);
+  font: 700 var(--t-1)/18px 'Alegreya SC', serif; white-space: nowrap; }
+.etiqueta.prueba { color: var(--rojo-osc); }
+.etiqueta.codigo { color: var(--madera-osc); border-color: var(--acequia); }
+.etiqueta.nueva { color: var(--cuero); }
+/* Ritmo de la torre: rayas a lápiz, agrupadas como se ven los destellos. No caben en una línea: el salto es entre
+   grupos (ninguno se encoge ni se parte) y con aire para que las dos líneas no se confundan */
+/* Dibujo de Whitfield a lápiz: el blanco es transparente y se ve el papel */
+.dibujo-mosaico { width: 300px; height: 300px; margin: var(--e-2) auto;
+  background: url(../assets/cuaderno/dibujo-mosaico.webp) center / contain no-repeat; }
+/* A este tamaño no cabe con el inventario: se esconde mientras el dibujo está a la vista */
+#detallePista:has(.dibujo-mosaico) ~ * { display: none; }
+.ritmo { display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-4); margin: var(--e-2) 0; }
+.ritmo span { display: flex; flex: none; gap: var(--e-1); }
+.ritmo i { width: 8px; height: 4px; background: var(--madera-osc); }
+.ritmo i.larga { width: 24px; }
+.aviso-prueba { border-left: 3px solid var(--rojo-osc); padding: 0 var(--e-3); margin-top: var(--e-2); font-size: var(--t-2);
+  color: var(--rojo-osc); }
+
+/* Inventario: cuadros a lápiz de 64 */
+.casillas { display: grid; grid-template-columns: repeat(4, 64px); gap: var(--e-3); }
+.casilla { width: 64px; height: 64px; display: grid; place-items: center; padding: 0; background: none;
+  border: 1px solid var(--lapiz); border-radius: 3px 6px 4px 7px; }
+button.casilla { cursor: pointer; }
+.casilla img { width: 48px; height: 48px; object-fit: contain; }
+.casilla[aria-pressed="true"] { border: 2px solid var(--grafito); border-radius: 50% 46% 54% 48%; }
+.casilla.vacia { border-style: dashed; }
+
+/* Ficha: boceto a la izquierda y la letra de Candela a la derecha */
+.pagina.con-pie { display: flex; flex-direction: column; }
+.boceto { width: 302px; height: 400px; object-fit: contain; mix-blend-mode: multiply; }
+.pie-ficha { display: flex; justify-content: space-between; margin-top: auto; }
+.hojear { height: 44px; padding: 0 var(--e-2); background: none; border: 0; font: 700 var(--t-2)/1 'Alegreya SC', serif;
+  color: var(--cuero); cursor: pointer; }
+.hojear:hover { text-decoration: underline; }
+.rotulo { margin-top: var(--e-2); }
+.mano { font: 400 26px/1.2 Caveat, cursive; color: var(--grafito); }
+.mano.nota { font-size: 24px; margin-top: var(--e-1); }
+.tachado { position: relative; text-decoration: none; }
+.raya { position: absolute; left: -3px; top: 45%; width: calc(100% + 6px); height: 10px; fill: none; stroke: var(--grafito);
+  stroke-width: 2; stroke-linecap: round; }
+
+/* Mis notas: se escribe sobre la página, con renglones a lápiz */
+.campo-notas { display: block; width: 100%; height: 448px; resize: none; padding: 0; border: 0; line-height: 32px;
+  font: 400 26px/32px Caveat, cursive; color: var(--grafito);
+  background: repeating-linear-gradient(transparent 0 31px, var(--lapiz) 31px 32px) local; }
+
+/* Pestañas sobre el cuero del dibujo: las no activas, apagadas */
+.pestana { position: absolute; left: 1003px; width: 44px; height: 80px; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 0 8px 8px 0; background: none; cursor: pointer; }
+/* El velo se recorta a la silueta del cuero para no asomar; sobresale 8 px en vertical sin ampliar la zona pulsable */
+.pestana::before { content: ""; position: absolute; inset: -8px 0; background: rgba(42, 23, 8, .4); pointer-events: none;
+  transition: background-color .15s; }
+/* Cada pestaña del dibujo tiene su silueta, medida sobre cuaderno.webp */
+#pestana-pistas::before { clip-path: path("M.5 7.5 L4.5 10 L26 11.5 Q33 12 33.5 18.5 L32.5 82 Q32 86 26 86.5 L8.5 88.5 L.5 94 Z"); }
+#pestana-personajes::before { clip-path: path("M5.5 8 L15.5 11 L28.5 12 Q35 12.5 36 19.5 L35 79.5 Q35 83.5 28.5 84.5 L15.5 86.5 L5.5 90.5 Z"); }
+#pestana-codigo::before { clip-path: path("M6 9 L15.5 11 L28.5 11.5 Q35 12.5 36 19 L36 79 Q35.5 85 28.5 86 L14.5 87 L6 91.5 Z"); }
+#pestana-mapa::before { clip-path: path("M7.5 8.5 L16 11.5 L29.5 12.5 Q36 13.5 37 21 L36.5 80 Q36 85 29.5 86 L16 87.5 L7.5 90.5 Z"); }
+#pestana-notas::before { clip-path: path("M9 8 L18.5 10 L31 10.5 Q37.5 12 38.5 18.5 L39 79.5 Q38.5 83 32 83.5 L18.5 85 L10 88 Z"); }
+/* El rótulo va posicionado para pintarse por encima del velo */
+.pestana span { position: relative; writing-mode: vertical-rl; font: 700 var(--t-1)/1 'Alegreya SC', serif;
+  color: var(--papel-luz); text-shadow: 0 1px 2px var(--madera-osc), 0 0 2px var(--madera-osc); }
+.pestana:hover::before { background: rgba(42, 23, 8, .15); }
+.pestana:hover span, .pestana[aria-pressed="true"] span { color: var(--farol-luz); }
+.pestana[aria-pressed="true"]::before { background: rgba(239, 207, 156, .22); }
+
+/* Mapa: ficha del lugar a la izquierda */
+.ficha-lugar { position: absolute; left: var(--e-7); top: var(--e-7); width: 336px; }
+.estado-sitio { font-style: italic; font-size: var(--t-2); color: var(--laton-luz); }
+.novedad-sitio { min-height: 24px; font-size: var(--t-2); margin: var(--e-2) 0 var(--e-4); }
+.ficha-lugar > .placa { width: 100%; }
+.leyenda { margin-top: var(--e-4); padding: 0; list-style: none; }
+.leyenda li { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-2); font-size: var(--t-2); }
+
+/* Chinchetas: un estado, una señal distinta; nada dorado sobre el mapa amarillo */
+.chincheta { position: absolute; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid;
+  place-items: center; padding: 0; background: none; border: 0; cursor: pointer; isolation: isolate; }
+.chincheta i { width: 36px; height: 36px; background: url(../assets/interfaz/chincheta.webp) center/contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); }
+.chincheta.aqui::before { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(var(--rojo-luz) 20%, color-mix(in srgb, var(--rojo) 60%, transparent) 45%, transparent 70%);
+  animation: late 2.4s ease-in-out infinite; }
+.chincheta.cerrado i { filter: grayscale(1) brightness(.75) drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); }
+.chincheta.cerrado::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px;
+  transform: translate(-50%, -60%); background: url(../assets/interfaz/icono-candado.webp) center/contain no-repeat;
+  filter: drop-shadow(0 1px 2px var(--madera-osc)); }
+.chincheta b { position: absolute; left: 50%; top: -22px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%;
+  border: 2px solid var(--papel-luz); filter: drop-shadow(0 1px 2px var(--madera-osc));
+  background: url(../assets/interfaz/icono-nuevo.webp) center/16px no-repeat var(--acequia);
+  animation: destello 1.8s ease-in-out infinite; }
+.cartela { padding: var(--e-1) var(--e-2); border-radius: 4px; background: var(--madera-osc); color: var(--papel-luz);
+  font: 700 var(--t-2)/1.2 'Alegreya SC', serif; white-space: nowrap; }
+.chincheta .cartela { position: absolute; top: 44px; }
+.cartela small { display: block; font: italic 400 var(--t-1)/1.2 Alegreya, serif; color: var(--laton-luz); }
+.chincheta[aria-pressed="true"] .cartela, .cartela.elegida { background: var(--laton); color: var(--madera-osc); }
+.chincheta[aria-pressed="true"] small { color: var(--madera-osc); }
+.leyenda .chincheta { position: relative; margin: 0; width: 32px; height: 32px; cursor: default; }
+.leyenda .chincheta i { width: 28px; height: 28px; }
+.leyenda .chincheta b { width: 18px; height: 18px; top: -10px; margin-left: -9px; background-size: 12px; }
+.leyenda .chincheta.cerrado::after { width: 18px; height: 18px; }
+@keyframes late { 50% { transform: scale(1.3); opacity: .5; } }
+@keyframes destello { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .chincheta::before, .chincheta b { animation: none !important; }
+}
